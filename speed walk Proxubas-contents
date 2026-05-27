@@ -1,0 +1,321 @@
+-- Safe Cross-Executor Initialization (Delta, Madium, Xeno, Yuy-X)
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local localPlayer = Players.LocalPlayer
+
+-- Advanced Container Resolver
+local targetParent = nil
+pcall(function() targetParent = gethui and gethui() end)
+if not targetParent then
+    pcall(function() targetParent = CoreGui:WaitForChild("RobloxGui", 3) end)
+end
+if not targetParent then
+    targetParent = localPlayer:WaitForChild("PlayerGui", 5)
+end
+
+-- Clear duplicate instances instantly
+if targetParent:FindFirstChild("ProxubaSpeedHub") then
+    targetParent.ProxubaSpeedHub:Destroy()
+end
+
+-- Base Screen Container
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ProxubaSpeedHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.DisplayOrder = 999999
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = targetParent
+
+---------------------------------------------------------
+-- NATIVE MOUSE VISIBILITY ENGINE (NO CAMERA LOCK)
+---------------------------------------------------------
+-- Custom drawn software mouse pointer that tracks finger/mouse positions
+local VirtualCursor = Instance.new("ImageLabel")
+VirtualCursor.Name = "VirtualCursor"
+VirtualCursor.Size = UDim2.new(0, 19, 0, 25)
+VirtualCursor.BackgroundTransparency = 1
+VirtualCursor.Image = "rbxassetid://10613271253"
+VirtualCursor.ImageColor3 = Color3.fromRGB(255, 255, 255)
+VirtualCursor.ZIndex = 10000000 -- Stays on top of everything
+VirtualCursor.Parent = ScreenGui
+
+-- Tracking loops linking the software cursor positions without locking the camera matrix
+local MouseConnection = RunService.RenderStepped:Connect(function()
+    if ScreenGui and ScreenGui.Parent then
+        local mouseLocation = UserInputService:GetMouseLocation()
+        VirtualCursor.Position = UDim2.new(0, mouseLocation.X, 0, mouseLocation.Y - 36)
+    end
+end)
+
+---------------------------------------------------------
+-- MAIN WINDOW FRAME
+---------------------------------------------------------
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 330, 0, 220)
+MainFrame.Position = UDim2.new(0.5, -165, 0.5, -110)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true       -- Tells the engine it's an interactive panel
+MainFrame.Draggable = true
+MainFrame.ZIndex = 10
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+-- Main Frame RGB Border
+local MainUIStroke = Instance.new("UIStroke")
+MainUIStroke.Thickness = 2
+MainUIStroke.Color = Color3.fromRGB(255, 0, 0)
+MainUIStroke.Parent = MainFrame
+
+-- Top Title Bar Header
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 35)
+TopBar.BackgroundTransparency = 1
+TopBar.ZIndex = 11
+TopBar.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0.75, 0, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Proxuba's Speed Walking Hub"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 13
+Title.Font = Enum.Font.SourceSansBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.ZIndex = 12
+Title.Parent = TopBar
+
+-- Minimal Window Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 35, 1, 0)
+CloseBtn.Position = UDim2.new(1, -35, 0, 0)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+CloseBtn.TextSize = 15
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.ZIndex = 12
+CloseBtn.Parent = TopBar
+
+---------------------------------------------------------
+-- SPEED WALKING TOGGLE BUTTON
+---------------------------------------------------------
+local SpeedToggleBtn = Instance.new("TextButton")
+SpeedToggleBtn.Name = "SpeedToggleBtn"
+SpeedToggleBtn.Size = UDim2.new(1, -40, 0, 40)
+SpeedToggleBtn.Position = UDim2.new(0, 20, 0, 50)
+SpeedToggleBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+SpeedToggleBtn.Text = "Speed Walking"
+SpeedToggleBtn.TextColor3 = Color3.fromRGB(231, 76, 60)
+SpeedToggleBtn.TextSize = 16
+SpeedToggleBtn.Font = Enum.Font.SourceSansBold
+SpeedToggleBtn.ZIndex = 11
+SpeedToggleBtn.Parent = MainFrame
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.CornerRadius = UDim.new(0, 8)
+BtnCorner.Parent = SpeedToggleBtn
+
+-- Button RGB Border
+local BtnUIStroke = Instance.new("UIStroke")
+BtnUIStroke.Thickness = 1.5
+BtnUIStroke.Color = Color3.fromRGB(255, 0, 0)
+BtnUIStroke.Parent = SpeedToggleBtn
+
+---------------------------------------------------------
+-- CUSTOM SPEED SLIDER INTERFACE (0 - 1000)
+---------------------------------------------------------
+local SliderContainer = Instance.new("Frame")
+SliderContainer.Name = "SliderContainer"
+SliderContainer.Size = UDim2.new(1, -40, 0, 45)
+SliderContainer.Position = UDim2.new(0, 20, 0, 105)
+SliderContainer.BackgroundTransparency = 1
+SliderContainer.ZIndex = 11
+SliderContainer.Parent = MainFrame
+
+local SliderLabel = Instance.new("TextLabel")
+SliderLabel.Size = UDim2.new(1, 0, 0, 15)
+SliderLabel.BackgroundTransparency = 1
+SliderLabel.Text = "WalkSpeed Value: 16"
+SliderLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SliderLabel.TextSize = 12
+SliderLabel.Font = Enum.Font.SourceSansBold
+SliderLabel.TextXAlignment = Enum.TextXAlignment.Left
+SliderLabel.ZIndex = 12
+SliderLabel.Parent = SliderContainer
+
+-- Track Background Bar
+local SliderTrack = Instance.new("TextButton")
+SliderTrack.Name = "SliderTrack"
+SliderTrack.Size = UDim2.new(1, 0, 0, 8)
+SliderTrack.Position = UDim2.new(0, 0, 0, 25)
+SliderTrack.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+SliderTrack.Text = ""
+SliderTrack.AutoButtonColor = false
+SliderTrack.Active = true
+SliderTrack.ZIndex = 12
+SliderTrack.Parent = SliderContainer
+
+local TrackCorner = Instance.new("UICorner")
+TrackCorner.CornerRadius = UDim.new(1, 0)
+TrackCorner.Parent = SliderTrack
+
+-- Draggable Fill representation
+local SliderFill = Instance.new("Frame")
+SliderFill.Name = "SliderFill"
+SliderFill.Size = UDim2.new(0.016, 0, 1, 0) 
+SliderFill.BackgroundColor3 = Color3.fromRGB(130, 180, 255)
+SliderFill.BorderSizePixel = 0
+SliderFill.ZIndex = 13
+SliderFill.Parent = SliderTrack
+
+local FillCorner = Instance.new("UICorner")
+FillCorner.CornerRadius = UDim.new(1, 0)
+FillCorner.Parent = SliderFill
+
+---------------------------------------------------------
+-- DISCORD ICON BUTTON
+---------------------------------------------------------
+local DiscordBtn = Instance.new("TextButton")
+DiscordBtn.Name = "DiscordBtn"
+DiscordBtn.Size = UDim2.new(1, -40, 0, 35)
+DiscordBtn.Position = UDim2.new(0, 20, 0, 165)
+DiscordBtn.BackgroundColor3 = Color3.fromRGB(45, 50, 65)
+DiscordBtn.Text = "     Join Discord Server"
+DiscordBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+DiscordBtn.TextSize = 13
+DiscordBtn.Font = Enum.Font.SourceSansBold
+DiscordBtn.ZIndex = 11
+DiscordBtn.Parent = MainFrame
+
+local DiscCorner = Instance.new("UICorner")
+DiscCorner.CornerRadius = UDim.new(0, 6)
+DiscCorner.Parent = DiscordBtn
+
+local DiscIcon = Instance.new("TextLabel")
+DiscIcon.Size = UDim2.new(0, 30, 1, 0)
+DiscIcon.Position = UDim2.new(0, 15, 0, 0)
+DiscIcon.BackgroundTransparency = 1
+DiscIcon.Text = "💬"
+DiscIcon.TextSize = 15
+DiscIcon.ZIndex = 12
+DiscIcon.Parent = DiscordBtn
+
+---------------------------------------------------------
+-- CORE MECHANICAL ENGINE SYSTEM (RGB, TOGGLE, SLIDER)
+---------------------------------------------------------
+local isSpeedEnabled = false
+local currentSpeedValue = 16
+local defaultSpeed = 16
+
+-- 1. Dynamic Rainbow Spectrum Engine Loop
+task.spawn(function()
+    while MainFrame and task.wait() do
+        local hue = (tick() % 4) / 4
+        local rainbowColor = Color3.fromHSV(hue, 1, 1)
+        MainUIStroke.Color = rainbowColor
+        BtnUIStroke.Color = rainbowColor
+    end
+end)
+
+-- Toggle Activation Hook
+SpeedToggleBtn.MouseButton1Click:Connect(function()
+    isSpeedEnabled = not isSpeedEnabled
+    
+    if isSpeedEnabled then
+        SpeedToggleBtn.TextColor3 = Color3.fromRGB(46, 204, 113) -- Green text
+    else
+        SpeedToggleBtn.TextColor3 = Color3.fromRGB(231, 76, 60) -- Red text
+        pcall(function()
+            if localPlayer.Character and localPlayer.Character:FindFirstChildOfClass("Humanoid") then
+                localPlayer.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = defaultSpeed
+            end
+        end)
+    end
+end)
+
+-- 2. Clean Slider Input Mechanics (Completely Unlocked dragging)
+local isSliding = false
+
+local function updateSlider(inputObject)
+    local absoluteWidth = SliderTrack.AbsoluteSize.X
+    local relativeMouseX = inputObject.Position.X - SliderTrack.AbsolutePosition.X
+    local scalePercentage = math.clamp(relativeMouseX / absoluteWidth, 0, 1)
+    
+    currentSpeedValue = math.round(scalePercentage * 1000)
+    
+    SliderFill.Size = UDim2.new(scalePercentage, 0, 1, 0)
+    SliderLabel.Text = "WalkSpeed Value: " .. tostring(currentSpeedValue)
+end
+
+SliderTrack.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        isSliding = true
+        updateSlider(input)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if isSliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        updateSlider(input)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        isSliding = false
+    end
+end)
+
+-- 3. Speed Override Loop System
+task.spawn(function()
+    while true do
+        task.wait(0.1)
+        if isSpeedEnabled and localPlayer.Character then
+            local humanoid = localPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = currentSpeedValue
+            end
+        end
+    end
+end)
+
+-- 4. Discord Link Copier Hook
+DiscordBtn.MouseButton1Click:Connect(function()
+    local inviteUrl = "https://discord.gg/XDdsmvUYPY"
+    
+    if syn and syn.write_clipboard then
+        syn.write_clipboard(inviteUrl)
+    elseif setclipboard then
+        setclipboard(inviteUrl)
+    elseif Toclipboard then
+        Toclipboard(inviteUrl)
+    end
+    
+    local currentText = DiscordBtn.Text
+    DiscordBtn.Text = "Copied Link to Clipboard!"
+    task.wait(2)
+    DiscordBtn.Text = currentText
+end)
+
+---------------------------------------------------------
+-- UI CLOSE WINDOW CLEANUP
+---------------------------------------------------------
+CloseBtn.MouseButton1Click:Connect(function()
+    isSpeedEnabled = false
+    if MouseConnection then MouseConnection:Disconnect() end
+    pcall(function()
+        if localPlayer.Character and localPlayer.Character:FindFirstChildOfClass("Humanoid") then
+            localPlayer.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = defaultSpeed
+        end
+    end)
+    ScreenGui:Destroy()
+end)
